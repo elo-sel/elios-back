@@ -25,7 +25,7 @@ try {
     console.log('Arquivo serviceAccountKey.json não encontrado. Iniciando via IAM (Application Default Credentials)...');
 }
 
-let app;
+let app: any;
 if (isLocal && serviceAccount) {
     // Inicializa usando o arquivo JSON local
     app = initializeApp({
@@ -37,7 +37,7 @@ if (isLocal && serviceAccount) {
     // Inicializa usando a identidade do Cloud Run (GCP IAM)
     app = initializeApp({
         credential: applicationDefault(),
-        storageBucket: process.env.FIREBASE_STORAGE_BUCKET
+        storageBucket: process.env.FIREBASE_STORAGE_BUCKET || ''
     });
 }
 
@@ -47,7 +47,7 @@ const databaseId = process.env.FIREBASE_DATABASE_ID || '(default)';
 const firestore = getFirestore(app, databaseId);
 firestore.settings({ ignoreUndefinedProperties: true });
 
-const bucket = getStorage(app).bucket();
+const bucket: any = getStorage(app).bucket();
 
 // O FireORM é inicializado normalmente aqui
 fireorm.initialize(firestore);
