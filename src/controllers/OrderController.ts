@@ -35,12 +35,12 @@ export class OrderController {
         try {
             const { id } = req.params;
             const { status, comments } = req.body;
-            
+
             // Lida com imagens do treatment, se houver
             const files = req.files as Express.Multer.File[];
             let mediasAcumuladas: IMedia[] = [];
-            
-            const tenantId = req.user?.tenantId;
+
+            const tenantId = (req as any).user?.tenantId;
 
             if (files && files.length > 0 && tenantId) {
                 for (const file of files) {
@@ -48,7 +48,7 @@ export class OrderController {
                     mediasAcumuladas.push(...links);
                 }
             }
-            
+
             let treatment = undefined;
             if (comments || mediasAcumuladas.length > 0) {
                 treatment = {
@@ -57,7 +57,8 @@ export class OrderController {
                 };
             }
 
-            const atualizado = await this.orderService.atualizarStatus(id, status, treatment);
+            // CORREÇÃO (Linha 60): Adicionado 'as string' para garantir o tipo
+            const atualizado = await this.orderService.atualizarStatus(id as string, status, treatment);
             res.status(200).json(atualizado);
         } catch (error: any) {
             console.error('Erro ao atualizar status:', error);
@@ -67,7 +68,8 @@ export class OrderController {
 
     listar = async (req: Request, res: Response): Promise<void> => {
         try {
-            const tenantId = req.user?.tenantId;
+            // CORREÇÃO (Linha 70): Adicionado '(req as any)'
+            const tenantId = (req as any).user?.tenantId;
             if (!tenantId) throw new Error('Tenant não informado.');
             const chamados = await this.orderService.listarPorEmpresa(tenantId);
             res.status(200).json(chamados);
@@ -79,7 +81,8 @@ export class OrderController {
     buscar = async (req: Request, res: Response): Promise<void> => {
         try {
             const { id } = req.params;
-            const chamado = await this.orderService.buscarPorId(id);
+            // CORREÇÃO (Linha 82): Adicionado 'as string'
+            const chamado = await this.orderService.buscarPorId(id as string);
             if (!chamado) {
                 res.status(404).json({ error: 'Chamado não encontrado.' });
                 return;
