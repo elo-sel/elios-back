@@ -10,11 +10,11 @@ import { runAutoSeed } from './autoSeed.js';
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-// Suporta múltiplas origens separadas por vírgula
-// Ex: FRONTEND_URL=https://elios-elosel.vercel.app,http://localhost:3000
+// Suporta múltiplas origens separadas por vírgula. Remove trailing slash automaticamente.
+// Ex: FRONTEND_URL=https://elios-elosel.vercel.app/,http://localhost:3000
 const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:3000')
     .split(',')
-    .map(o => o.trim())
+    .map(o => o.trim().replace(/\/$/, '')) // remove barra final para garantir match exato
     .filter(Boolean);
 
 app.use(cors({

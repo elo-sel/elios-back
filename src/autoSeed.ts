@@ -21,11 +21,13 @@ export const runAutoSeed = async () => {
             return;
         }
 
+        const adminPassword = process.env.SUPERADMIN_PASSWORD || 'Elo@2026';
+
         const adminUser = new User();
         adminUser.name = 'Super Administrador';
         adminUser.email = 'admin@elosel.com.br';
 
-        const passwordWithPepper = 'Elo@2026' + PEPPER;
+        const passwordWithPepper = adminPassword + PEPPER;
         adminUser.password = await argon2.hash(passwordWithPepper, { type: argon2.argon2id });
 
         adminUser.role = 'CEO';
@@ -33,7 +35,7 @@ export const runAutoSeed = async () => {
         adminUser.mustChangePassword = false;
 
         await userRepo.create(adminUser);
-        console.log('✅ [Auto-Seed] Super Admin (admin@elosel.com.br / Elo@2026) criado com sucesso!');
+        console.log(`✅ [Auto-Seed] Super Admin (admin@elosel.com.br / [senha via SUPERADMIN_PASSWORD]) criado com sucesso!`);
     } catch (e: any) {
         console.error('❌ [Auto-Seed] Erro ao criar SuperAdmin:', e.message);
     }
