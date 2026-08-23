@@ -4,7 +4,7 @@ declare global {
             user?: {
                 uid: string;
                 tenantId: string;
-                role: 'PROPRIETARIO' | 'GERENTE_UNIDADE' | 'TECNICO';
+                role: 'PROPRIETARIO' | 'GERENTE_UNIDADE' | 'TECNICO' | 'AUXILIAR';
                 email?: string;
             };
         }

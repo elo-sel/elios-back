@@ -10,6 +10,12 @@ if (!PEPPER) {
     console.error('ERRO CRÍTICO: A variável de ambiente PASSWORD_PEPPER não foi definida!');
 }
 
+const processing_normalizePhone = (value: unknown): string => {
+    const digits = String(value || '').replace(/\D/g, '');
+    if (digits.length < 10 || digits.length > 15) throw new Error('Informe um celular válido com DDI e DDD.');
+    return `+${digits}`;
+};
+
 export const UserController = {
 
     // Login (Argon2id + Pepper com migração automática de plaintext)
@@ -106,7 +112,10 @@ export const UserController = {
     // Criar usuário
     async create(req: Request, res: Response) {
         try {
-            const { name, email, role, accessLevel, tenantId } = req.body;
+            const { name, email, role, accessLevel, tenantId, phone, whatsappOptIn } = req.body;
+            if (!name || !email || !role || !phone) return res.status(400).json({ error: 'Nome, email, função e celular são obrigatórios.' });
+            if (!['TECNICO', 'AUXILIAR', 'GERENTE_UNIDADE'].includes(role)) return res.status(400).json({ error: 'Função inválida para a equipe.' });
+            const normalizedPhone = processing_normalizePhone(phone);
             const repo = getRepository(User);
 
             const existing = await repo.whereEqualTo('email', email).findOne();
@@ -135,7 +144,9 @@ export const UserController = {
             user.email = email;
             user.password = 'Elo@2026'; // Senha provisória
             user.role = role;
-            user.accessLevel = accessLevel || 'Operacional';
+            user.accessLevel = accessLevel || (role === 'GERENTE_UNIDADE' ? 'Gerencial' : 'Operacional');
+            user.phone = normalizedPhone;
+            user.whatsappOptIn = Boolean(whatsappOptIn);
             user.mustChangePassword = true;
             user.tenantId = tenantId;
 
@@ -200,6 +211,26 @@ export const UserController = {
         }
     },
 
+    // Reset de senha (por administradores)
+    async resetPassword(req: Request, res: Response) {
+        try {
+            const id = req.params.id as string;
+            const repo = getRepository(User);
+
+            const user = await repo.findById(id);
+            if (!user) return res.status(404).json({ error: 'Usuário não encontrado' });
+            
+            // Define senha temporária "Elo@2026" - o próprio login cuidará de fazer o hash
+            user.password = 'Elo@2026';
+            user.mustChangePassword = true;
+            await repo.update(user);
+
+            return res.json({ success: true, message: 'Senha resetada para o padrão com sucesso.' });
+        } catch (e) {
+            return res.status(500).json({ error: 'Erro ao resetar a senha' });
+        }
+    },
+
     // Deletar usuário
     async delete(req: Request, res: Response) {
         try {
@@ -232,7 +263,12 @@ export const UserController = {
             const user = await repo.findById(id);
             if (!user) return res.status(404).json({ error: 'Usuário não encontrado' });
 
-            Object.assign(user, req.body);
+            if (req.body.phone !== undefined) user.phone = processing_normalizePhone(req.body.phone);
+            if (req.body.name !== undefined) user.name = req.body.name;
+            if (req.body.email !== undefined) user.email = req.body.email;
+            if (req.body.role !== undefined) user.role = req.body.role;
+            if (req.body.accessLevel !== undefined) user.accessLevel = req.body.accessLevel;
+            if (req.body.whatsappOptIn !== undefined) user.whatsappOptIn = Boolean(req.body.whatsappOptIn);
             await repo.update(user);
 
             const { password: _, ...userData } = user;

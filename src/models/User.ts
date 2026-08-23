@@ -6,8 +6,10 @@ export class User {
     name!: string;
     email!: string;
     password!: string;
-    role!: string;        // 'CEO' (superadmin), 'PROPRIETARIO', 'GERENTE_UNIDADE', 'TECNICO'
-    accessLevel!: string; // 'Admin', 'Operacional'
+    role!: string;        // 'CEO', 'PROPRIETARIO', 'GERENTE_UNIDADE', 'TECNICO', 'AUXILIAR'
+    accessLevel!: string; // 'Admin', 'Gerencial', 'Operacional'
+    phone!: string;      // Telefone celular em formato internacional/E.164
+    whatsappOptIn?: boolean;
     mustChangePassword?: boolean;
     tenantId?: string;    // ID da empresa/tenant à qual o usuário pertence
     lastAccess?: string;
