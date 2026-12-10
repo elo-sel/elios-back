@@ -10,23 +10,9 @@ import { runAutoSeed } from './autoSeed.js';
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-// Suporta múltiplas origens separadas por vírgula. Remove trailing slash automaticamente.
-// Ex: FRONTEND_URL=https://elios-elosel.vercel.app/,http://localhost:3000
-const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:3000')
-    .split(',')
-    .map(o => o.trim().replace(/\/$/, '')) // remove barra final para garantir match exato
-    .filter(Boolean);
-
+// Permite conexões de qualquer origem (ex: Vercel, domínios customizados *.elosel.com.br, localhost)
 app.use(cors({
-    origin: (origin, callback) => {
-        // Permite requisições sem origin (ex: Postman, server-to-server)
-        if (!origin) return callback(null, true);
-        if (allowedOrigins.includes(origin)) {
-            return callback(null, true);
-        }
-        console.warn(`[CORS] Origem bloqueada: ${origin}`);
-        return callback(new Error(`CORS: origem não permitida → ${origin}`));
-    },
+    origin: true,
     credentials: true
 }));
 
